@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Учёт топлива</title>
+<meta name="claude:search" content="Учёт топлива для автомобиля. Вводите пробег, заправки и расход на 100 км, страница считает остаток в баке, запас хода и одометр следующей заправки. Умеет менять расход при смене сезона. Тёмная и светлая темы, удобно с телефона. Похожа на таблицу расхода топлива.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1d2330;--mu:#6b7385;--ln:#e3e6ec;--ac:#2f6fed;--ok-bg:#fff4cf;--ok-bd:#d9a400;--ok-tx:#6b4e00;--bad-bg:#fde2e2;--bad-bd:#d64545;--bad-tx:#9b1c1c;--win:#cfe3fa;--sum:#ffe9a8;--cus:#e6d6f2;--inp:#f0f2f6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2029;--tx:#e8ebf2;--mu:#98a1b5;--ln:#2a3140;--ac:#6c9bff;--ok-bg:#3a3217;--ok-bd:#c79a14;--ok-tx:#ffe08a;--bad-bg:#4a1f22;--bad-bd:#e06666;--bad-tx:#ffb4b4;--win:#25415f;--sum:#5a4a14;--cus:#43305a;--inp:#252b38}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b2029;--tx:#e8ebf2;--mu:#98a1b5;--ln:#2a3140;--ac:#6c9bff;--ok-bg:#3a3217;--ok-bd:#c79a14;--ok-tx:#ffe08a;--bad-bg:#4a1f22;--bad-bd:#e06666;--bad-tx:#ffb4b4;--win:#25415f;--sum:#5a4a14;--cus:#43305a;--inp:#252b38}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 Arial,Helvetica,sans-serif}
+.w{max-width:620px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:20px;margin:4px 0 14px}
+h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:20px 0 8px}
+.g{display:grid;gap:10px}.g2{grid-template-columns:1fr 1fr}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 12px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
+input{width:100%;font:inherit;font-weight:700;font-size:18px;color:var(--tx);background:var(--inp);border:1px solid transparent;border-radius:9px;padding:7px 9px;min-width:0}
+input:focus{outline:2px solid var(--ac)}
+.res{border-width:2px;border-color:var(--ok-bd);background:var(--ok-bg);color:var(--ok-tx);transition:.2s}
+.res small{display:block;font-size:12px;opacity:.85}.res b{font-size:26px;display:block}
+.res.bad{border-color:var(--bad-bd);background:var(--bad-bg);color:var(--bad-tx)}
+.big{grid-column:1/-1}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.seg button{flex:1;font:inherit;font-weight:700;padding:9px 0;border-radius:9px;border:1px solid var(--ln);background:var(--inp);color:var(--tx);cursor:pointer}
+.seg button.on.w8{background:var(--win);border-color:var(--ac)}
+.seg button.on.w7{background:var(--sum);border-color:var(--ok-bd)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;margin-left:6px;background:var(--cus);color:var(--tx)}
+.badge.s8{background:var(--win)}.badge.s7{background:var(--sum)}
+.hint{font-size:12px;color:var(--mu);margin-top:5px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;color:var(--mu);font-weight:400;text-align:left;padding:0 4px 4px}
+td{padding:3px 3px}
+td input{font-size:15px;font-weight:400;padding:6px 7px}
+.x{border:0;background:none;color:var(--mu);font-size:20px;cursor:pointer;padding:0 6px}
+.add{width:100%;margin-top:8px;font:inherit;font-weight:700;padding:10px;border-radius:10px;border:1px dashed var(--ac);background:none;color:var(--ac);cursor:pointer}
+details{margin-top:14px}summary{cursor:pointer;color:var(--mu);font-size:13px}
+.h td{padding:4px;font-size:13px;color:var(--mu);border-bottom:1px solid var(--ln)}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>⛽ Учёт топлива</h1>
+
+<div class="g g2">
+  <div class="c"><label for="a">Начало, км</label><input id="a" type="number" inputmode="decimal"></div>
+  <div class="c"><label for="b">Текущее, км</label><input id="b" type="number" inputmode="decimal"></div>
+  <div class="c big"><label for="f0">Остаток на начало, л</label><input id="f0" type="number" inputmode="decimal" step="any"></div>
+</div>
+
+<h2>Результат</h2>
+<div class="g g2" id="out">
+  <div class="c res big" id="r1"><small id="l1"></small><b id="v1"></b></div>
+  <div class="c res" id="r2"><small id="l2"></small><b id="v2"></b></div>
+  <div class="c res" id="r3"><small id="l3"></small><b id="v3"></b></div>
+</div>
+
+<h2>Расход <span id="bd" class="badge"></span></h2>
+<div class="c">
+  <div class="seg"><button class="w8" data-r="8">8 · зима</button><button class="w7" data-r="7">7 · лето</button></div>
+  <label for="cur">Расход сейчас, л/100 км (можно ввести своё)</label>
+  <input id="cur" type="number" inputmode="decimal" step="any">
+  <div class="g g2" style="margin-top:10px">
+    <div><label for="prev">Прошлый расход</label><input id="prev" type="number" inputmode="decimal" step="any"></div>
+    <div><label for="s">Пробег смены сезона</label><input id="s" type="number" inputmode="decimal"></div>
+  </div>
+  <div class="hint">Пробег смены сезона: одометр на конец месяца, с которого действует новый расход. До него считается по прошлому расходу. Пусто: весь пробег по новому.</div>
+</div>
+
+<h2>Заправки</h2>
+<div class="c">
+  <table><thead><tr><th>Литры</th><th>Дата</th><th>Пробег</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+  <button class="add" id="add">+ Добавить заправку</button>
+</div>
+
+<details><summary>Прежние заправки (справка, в расчёт не входят)</summary>
+<div class="c" style="margin-top:8px"><table><tbody id="hs"></tbody></table></div></details>
+</div>
+
+<script>
+var DEF={a:47650,b:51785,f0:30.855,cur:8,prev:7,s:'',fills:[
+[50,'2026-11-04',48020],[50,'2026-11-12',48640],[50,'2026-11-20',49290],[50,'2026-11-25',50068],
+[50,'2026-11-29',50588],[50,'2026-12-01',51177],[50,'2026-12-09',51766]]};
+var HIST=[[50,'2026-06-11'],[50,'2026-06-18'],[50,'2026-07-01'],[50,'2026-07-07'],[50,'2026-07-11'],
+[50,'2026-07-22',38489],[50,'2026-07-27',39161],[50,'2026-07-30',39853],[50,'2026-08-07',40561],
+[50,'2026-08-10',41203],[30,'2026-08-20',41914],[50,'2026-08-26',42383],[50,'2026-09-07',43118],
+[50,'2026-09-16',43804],[50,'2026-09-24',44525],[50,'2026-10-03',45225],[50,'2026-10-16',45930],
+[50,'2026-10-22',46615],[50,'2026-10-31',47346]];
+var KEY='toplivo-v1',S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.fills)S=JSON.parse(JSON.stringify(DEF));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var num=function(v){var n=parseFloat(v);return isFinite(n)?n:0};
+var fmt=function(n,d){return n.toLocaleString('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d})};
+
+function calc(){
+  var a=num(S.a),b=num(S.b),cur=num(S.cur),prev=num(S.prev),s=num(S.s);
+  var sumL=S.fills.reduce(function(t,f){return t+num(f[0])},0);
+  var F=num(S.f0)+sumL,bnd=Math.max(a,s);
+  var cons=(b<=bnd?(b-a)*prev:(bnd-a)*prev+(b-bnd)*cur)/100;
+  var rem=F-cons,Q=(bnd-a)*prev/100;
+  var empty=F<=Q?a+F/prev*100:bnd+(F-Q)/cur*100;
+  var ok=isFinite(empty),bad=rem<0;
+  var set=function(i,l,v,x){$('l'+i).textContent=l;$('v'+i).textContent=v;$('r'+i).classList.toggle('bad',x)};
+  set(1,bad?'Перерасход (пустой бак)':'В баке',fmt(Math.abs(rem),1)+' л',bad);
+  set(2,bad?'Проехано на пустом баке':'До заправки',ok?fmt(Math.abs(b-empty),0)+' км':'—',bad);
+  set(3,bad?'Бак закончился при':'Заправка при',ok?fmt(empty,0):'—',bad);
+  var bd=$('bd'),w=cur===8?'8':cur===7?'7':'';
+  bd.textContent=w==='8'?'зима':w==='7'?'лето':'своё';
+  bd.className='badge'+(w?' s'+w:'');
+  document.querySelectorAll('.seg button').forEach(function(x){
+    x.classList.toggle('on',+x.dataset.r===cur)});
+}
+['a','b','f0','cur','prev','s'].forEach(function(k){
+  var el=$(k);el.value=S[k];
+  el.addEventListener('input',function(){S[k]=el.value;save();calc()});
+});
+document.querySelectorAll('.seg button').forEach(function(x){
+  x.onclick=function(){S.cur=+x.dataset.r;$('cur').value=S.cur;save();calc()}});
+
+function rows(){
+  var tb=$('tb');tb.innerHTML='';
+  S.fills.forEach(function(f,i){
+    var tr=document.createElement('tr');
+    [['number',0,'any'],['date',1],['number',2]].forEach(function(t){
+      var td=document.createElement('td'),inp=document.createElement('input');
+      inp.type=t[0];if(t[2])inp.step=t[2];if(t[0]==='number')inp.inputMode='decimal';
+      inp.value=f[t[1]];
+      inp.addEventListener('input',function(){f[t[1]]=inp.value;save();calc()});
+      td.appendChild(inp);tr.appendChild(td)});
+    var td=document.createElement('td'),x=document.createElement('button');
+    x.className='x';x.textContent='×';x.setAttribute('aria-label','Удалить');
+    x.onclick=function(){S.fills.splice(i,1);save();rows();calc()};
+    td.appendChild(x);tr.appendChild(td);tb.appendChild(tr)});
+}
+$('add').onclick=function(){
+  var last=S.fills[S.fills.length-1]||[50,'',''];
+  S.fills.push([last[0],new Date().toISOString().slice(0,10),S.b]);save();rows();calc()};
+
+$('hs').innerHTML=HIST.map(function(h){
+  var p=h[1].split('-');
+  return '<tr class="h"><td>'+h[0]+' л</td><td>'+p[2]+'.'+p[1]+'</td><td>'+(h[2]||'')+'</td></tr>'}).join('');
+rows();calc();
+</script>
+</body>
+</html>
