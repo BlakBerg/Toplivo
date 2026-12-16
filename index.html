@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Учёт топлива</title>
+<meta name="claude:search" content="Учёт топлива для автомобиля в тёмном современном оформлении. Крупный остаток в баке с индикатором, запас хода, одометр следующей заправки, быстрое добавление заправки по литрам. Список заправок, расход и начальные данные скрыты под кнопками. Данные общие для всех пользователей, удобно с телефона.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef2f8;--glow:rgba(61,123,255,.10);--card:#fff;--tx:#101727;--mu:#6a7590;--ln:#e1e7f1;--ac:#3d7bff;--inp:#f1f4fa;--sh:0 10px 28px rgba(16,23,39,.08);--h1:#17b890;--h2:#0b8fb0;--okc:#0b9b72;--b1:#f0524f;--b2:#c42b66;--badc:#d23b3b;--win:#dbe7ff;--sum:#ffeab5;--cus:#ece3ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070b14;--glow:rgba(40,90,200,.18);--card:#0f1627;--tx:#eaf0fb;--mu:#8c98b3;--ln:#1d2842;--ac:#5a93ff;--inp:#0a1020;--sh:0 12px 30px rgba(0,0,0,.4);--h1:#10a982;--h2:#0b6f93;--okc:#46e3b0;--b1:#c2403f;--b2:#8c1f4a;--badc:#ff8f8f;--win:#243f66;--sum:#574812;--cus:#40305a;}}
+:root[data-theme="dark"]{--bg:#070b14;--glow:rgba(40,90,200,.18);--card:#0f1627;--tx:#eaf0fb;--mu:#8c98b3;--ln:#1d2842;--ac:#5a93ff;--inp:#0a1020;--sh:0 12px 30px rgba(0,0,0,.4);--h1:#10a982;--h2:#0b6f93;--okc:#46e3b0;--b1:#c2403f;--b2:#8c1f4a;--badc:#ff8f8f;--win:#243f66;--sum:#574812;--cus:#40305a;}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg) radial-gradient(ellipse at 50% -10%,var(--glow),transparent 60%) no-repeat fixed;color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:560px;margin:0 auto;padding:16px 16px 44px}.w>*+*{margin-top:14px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(135deg,var(--h1),var(--h2))}
+.logo .i{width:26px;height:26px}
+.top h1{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.15}
+.top p{margin:2px 0 0;font-size:12px;color:var(--ac)}.top .tg{margin-left:auto}
+.tg{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;font-weight:700;color:var(--tx);background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:10px 14px;cursor:pointer;box-shadow:var(--sh);white-space:nowrap}
+.tg.on{border-color:var(--ac);color:var(--ac)}.tg .chv{width:16px;height:16px}
+.chv{transition:transform .25s}.on>.chv{transform:rotate(90deg)}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:24px;padding:16px;box-shadow:var(--sh)}
+.g{display:grid;gap:12px}.g2{grid-template-columns:1fr 1fr}
+label{display:block;font-size:12px;font-weight:600;color:var(--mu);margin-bottom:6px}
+input{width:100%;font:inherit;font-weight:700;font-size:20px;color:var(--tx);background:var(--inp);border:2px solid transparent;border-radius:12px;padding:9px 11px;min-width:0}
+input:focus{outline:none;border-color:var(--ac)}
+#init{border-style:dashed}#init,#fl,#cons{animation:in .2s ease}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.hero{position:relative;overflow:hidden;grid-column:1/-1;border:0;color:#fff;background:linear-gradient(135deg,var(--h1),var(--h2));padding:20px}
+.hero .bgi{position:absolute;right:12px;top:12px;width:68px;height:68px;margin:0;opacity:.06;stroke-width:1.3;pointer-events:none;z-index:0}.hero>*:not(.bgi){position:relative;z-index:1}
+.lbl{display:flex;align-items:center;gap:8px;font-weight:700;color:rgba(255,255,255,.92)}
+.hero small{font-size:16px}
+.hero b{display:block;font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:6px 0 12px}
+.pr{display:flex;align-items:center;gap:12px}.pt{flex:1;height:9px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}
+.pt i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8af5cd,#3fd4a0);transition:width .4s}
+.pr span{font-weight:700;font-size:13px}.rg{margin-top:10px;font-size:14px;color:rgba(255,255,255,.88)}
+.hero.bad{background:linear-gradient(135deg,var(--b1),var(--b2))}
+.kp{display:flex;align-items:center;gap:12px;padding:14px}
+.ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.ic.g1{background:linear-gradient(135deg,#1fcf9a,#0b9b72)}.ic.blue{background:linear-gradient(135deg,#4d8bff,#2a5cf0)}
+.ic.sm{width:38px;height:38px;background:var(--inp);color:var(--ac)}.ic.sm .i{width:20px;height:20px}
+.kp small{display:block;font-size:13px;color:var(--mu);font-weight:500}
+.kp b{display:block;font-size:23px;font-weight:800;letter-spacing:-.02em;color:var(--okc);white-space:nowrap}
+.kp.bad b{color:var(--badc)}
+.kp.service{grid-column:1/-1}.kp.service b{color:var(--okc);font-size:21px}.kp.service.bad b{color:var(--badc)}.kp.service small.note{font-size:12px;color:var(--mu);margin-top:3px}
+.ct{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-bottom:12px}.ct .i{color:var(--ac)}
+.fr{display:flex;gap:10px;align-items:center}.fr .fld{flex:1}
+.fld{background:var(--inp);border:1px solid var(--ln);border-radius:16px;padding:10px 12px}.fld:focus-within{border-color:var(--ac)}
+.fld label{margin:0 0 2px}.fld input{background:none;border:0;padding:0;font-size:22px;border-radius:0}
+.pen{width:48px;height:48px;border-radius:50%;border:1px solid var(--ln);background:var(--inp);color:var(--tx);display:grid;place-items:center;cursor:pointer;flex:none}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;font:inherit;font-weight:700;font-size:16px;padding:15px;border-radius:16px;border:0;color:#fff;background:linear-gradient(135deg,#4d8bff,#2a5cf0);cursor:pointer;box-shadow:0 8px 20px rgba(61,123,255,.3)}
+.rows{padding:4px 16px}
+.row{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-weight:600;font-size:16px;color:var(--tx);background:none;border:0;padding:12px 0;cursor:pointer;text-align:left}
+.row+.row{border-top:1px solid var(--ln)}.row .badge{margin-left:auto}.row .chv{color:var(--mu)}
+.seg{display:flex;gap:8px;margin-bottom:12px}
+.seg button{flex:1;font:inherit;font-weight:700;padding:11px 0;border-radius:12px;border:2px solid transparent;background:var(--inp);color:var(--tx);cursor:pointer}
+.seg button.on.w8{background:var(--win);border-color:var(--ac)}.seg button.on.w7{background:var(--sum);border-color:#d9a400}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--cus);color:var(--tx)}
+.badge.s8{background:var(--win)}.badge.s7{background:var(--sum)}
+.hint{font-size:12px;color:var(--mu);margin-top:8px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:11px;color:var(--mu);font-weight:600;text-align:left;padding:0 4px 6px}
+th:nth-child(1){width:22%}th:nth-child(2){width:38%}th:nth-child(3){width:28%}th:nth-child(4){width:12%}
+td{padding:3px}td input{font-size:15px;font-weight:500;padding:8px 9px;border-radius:10px}
+td input[type=date]{-webkit-appearance:none;appearance:none;font-size:13px;padding:8px 6px;min-height:38px;text-align:left;display:block}
+td input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.x{border:0;background:var(--inp);color:var(--mu);width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+details{margin-top:16px}summary{cursor:pointer;color:var(--mu);font-size:13px;font-weight:600;padding:4px}
+.h td{padding:6px 4px;font-size:13px;color:var(--mu);border-bottom:1px solid var(--ln)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5c3.5 4 6 7.2 6 10.8a6 6 0 0 1-12 0c0-3.6 2.5-6.8 6-10.8z"/></symbol>
+<symbol id="i-road" viewBox="0 0 24 24"><path d="M8 4 4 20M16 4l4 16M12 5v2M12 11v2M12 17v2"/></symbol>
+<symbol id="i-pump" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M7 7h4v3H7zM14 12h1.5A1.5 1.5 0 0 1 17 13.5V17a1.5 1.5 0 0 0 3 0V9l-3-3"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-4"/><circle cx="12" cy="14" r="1"/></symbol>
+<symbol id="i-service" viewBox="0 0 24 24"><path d="M14.7 6.3a4.5 4.5 0 0 0-5.9 5.9L3.5 17.5a2.1 2.1 0 0 0 3 3l5.3-5.3a4.5 4.5 0 0 0 5.9-5.9l-2.8 2.8-3-3z"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V5M17 16V8"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+<div class="w">
+<div class="top">
+  <span class="logo"><svg class="i"><use href="#i-pump"/></svg></span>
+  <div><h1>Учёт топлива</h1><p>Контроль. Экономия. Движение.</p></div>
+  <button class="tg" id="tg" aria-expanded="false" aria-controls="init"><svg class="i chv"><use href="#i-chev"/></svg>Начальные данные</button>
+</div>
+
+<div class="c g g2" id="init" hidden>
+  <div><label for="a">Начало, км</label><input id="a" type="number" inputmode="decimal"></div>
+  <div><label for="f0">Остаток на начало, л</label><input id="f0" type="number" inputmode="decimal" step="any"></div>
+</div>
+
+<div class="g g2" id="out">
+  <div class="c hero" id="r1"><svg class="i bgi"><use href="#i-pump"/></svg><div class="lbl"><svg class="i"><use href="#i-drop"/></svg><small id="l1"></small></div><b id="v1"></b><div class="pr"><div class="pt"><i id="pb"></i></div><span id="pp"></span></div><div class="rg" id="rng"></div></div>
+  <div class="c kp" id="r2"><span class="ic g1"><svg class="i"><use href="#i-road"/></svg></span><div><small id="l2"></small><b id="v2"></b></div></div>
+  <div class="c kp" id="r3"><span class="ic blue"><svg class="i"><use href="#i-pump"/></svg></span><div><small id="l3"></small><b id="v3"></b></div></div>
+  <div class="c kp service" id="service"><span class="ic sm"><svg class="i"><use href="#i-service"/></svg></span><div><small>Следующее ТО</small><b id="serviceValue"></b><small class="note" id="serviceNote"></small></div></div>
+</div>
+
+<div class="c"><div class="ct"><svg class="i"><use href="#i-gauge"/></svg>Пробег</div>
+  <div class="fr"><div class="fld"><label for="b">Текущее, км</label><input id="b" type="number" inputmode="decimal"></div>
+  <button class="pen" id="ed" aria-label="Изменить пробег"><svg class="i"><use href="#i-pencil"/></svg></button></div></div>
+
+<div class="c"><div class="ct"><svg class="i"><use href="#i-drop"/></svg>Заправка</div>
+  <div class="g g2">
+    <div class="fld"><label for="nl">Литры</label><input id="nl" type="number" inputmode="decimal" step="any" value="50"></div>
+    <div class="fld"><label for="nk">Км при заправке</label><input id="nk" type="number" inputmode="decimal"></div>
+  </div>
+  <button class="add" id="add"><svg class="i"><use href="#i-plus"/></svg>Добавить заправку</button></div>
+
+<div class="c rows">
+  <button class="row" id="tg3" aria-expanded="false" aria-controls="fl"><span class="ic sm"><svg class="i"><use href="#i-list"/></svg></span>Список заправок<span id="fc" class="badge"></span><svg class="i chv"><use href="#i-chev"/></svg></button>
+  <button class="row" id="tg2" aria-expanded="false" aria-controls="cons"><span class="ic sm"><svg class="i"><use href="#i-bars"/></svg></span>Расход топлива<span id="bd" class="badge"></span><svg class="i chv"><use href="#i-chev"/></svg></button>
+</div>
+
+<div class="c" id="fl" hidden>
+  <table><thead><tr><th>Литры</th><th>Дата</th><th>Пробег</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+  <details><summary>Прежние заправки (справка, в расчёт не входят)</summary>
+  <div style="margin-top:8px"><table><tbody id="hs"></tbody></table></div></details>
+</div>
+
+<div class="c" id="cons" hidden>
+  <div class="seg"><button class="w8" data-r="8">8 · зима</button><button class="w7" data-r="7">7 · лето</button></div>
+  <label for="cur">Расход сейчас, л/100 км (можно ввести своё)</label>
+  <input id="cur" type="number" inputmode="decimal" step="any">
+  <div class="g g2" style="margin-top:12px">
+    <div><label for="prev">Прошлый расход</label><input id="prev" type="number" inputmode="decimal" step="any"></div>
+    <div><label for="s">Пробег смены сезона</label><input id="s" type="number" inputmode="decimal"></div>
+  </div>
+  <div class="hint">Пробег смены сезона: одометр на конец месяца, с которого действует новый расход. До него считается по прошлому расходу. Пусто: весь пробег по новому.</div>
+</div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var DEF={a:47650,b:51785,f0:30.855,cur:8,prev:7,s:'',fills:[
+[50,'2026-11-04',48020],[50,'2026-11-12',48640],[50,'2026-11-20',49290],[50,'2026-11-25',50068],
+[50,'2026-11-29',50588],[50,'2026-12-01',51177],[50,'2026-12-09',51766]]};
+var HIST=[[50,'2026-06-11'],[50,'2026-06-18'],[50,'2026-07-01'],[50,'2026-07-07'],[50,'2026-07-11'],
+[50,'2026-07-22',38489],[50,'2026-07-27',39161],[50,'2026-07-30',39853],[50,'2026-08-07',40561],
+[50,'2026-08-10',41203],[30,'2026-08-20',41914],[50,'2026-08-26',42383],[50,'2026-09-07',43118],
+[50,'2026-09-16',43804],[50,'2026-09-24',44525],[50,'2026-10-03',45225],[50,'2026-10-16',45930],
+[50,'2026-10-22',46615],[50,'2026-10-31',47346]];
+
+firebase.initializeApp({
+  apiKey:"AIzaSyBHs1g4F8k7FXzezZ8B_LDVo4cfNIgvkkA",
+  projectId:"topic-7529e"
+});
+var ref=firebase.firestore().collection('app').doc('toplivo');
+var S=JSON.parse(JSON.stringify(DEF)),last='';
+function save(){last=JSON.stringify(S);ref.set({d:last}).catch(function(e){console.error(e)})}
+
+var $=function(i){return document.getElementById(i)};
+var TANK=50,nkT=false;
+var LAST_SERVICE=45000,SERVICE_INTERVAL=15000;
+var num=function(v){var n=parseFloat(v);return isFinite(n)?n:0};
+var fmt=function(n,d){return n.toLocaleString('ru-RU',{maximumFractionDigits:d,minimumFractionDigits:d})};
+
+function calc(){
+  var a=num(S.a),b=num(S.b),cur=num(S.cur),prev=num(S.prev),s=num(S.s);
+  var sumL=S.fills.reduce(function(t,f){return t+num(f[0])},0);
+  var F=num(S.f0)+sumL,bnd=Math.max(a,s);
+  var cons=(b<=bnd?(b-a)*prev:(bnd-a)*prev+(b-bnd)*cur)/100;
+  var rem=F-cons,Q=(bnd-a)*prev/100;
+  var empty=F<=Q?a+F/prev*100:bnd+(F-Q)/cur*100;
+  var ok=isFinite(empty),bad=rem<0;
+  var set=function(i,l,v,x){$('l'+i).textContent=l;$('v'+i).textContent=v;$('r'+i).classList.toggle('bad',x)};
+  set(1,bad?'Перерасход (пустой бак)':'В баке',fmt(Math.abs(rem),1)+' л',bad);
+  set(2,bad?'Проехано на пустом баке':'До заправки',ok?fmt(Math.abs(b-empty),0)+' км':'—',bad);
+  set(3,bad?'Бак закончился при':'Заправка при',ok?fmt(empty,0)+' км':'—',bad);
+  var pct=Math.max(0,Math.min(100,rem/TANK*100));$('pb').style.width=pct+'%';$('pp').textContent=fmt(pct,0)+'%';$('rng').textContent=bad?'Бак пуст':(ok?'Примерно на '+fmt(Math.abs(b-empty),0)+' км':'');if(!nkT)$('nk').value=S.b;
+  var nextService=LAST_SERVICE+SERVICE_INTERVAL,serviceDelta=nextService-b;
+   var service=$('service');
+   service.classList.toggle('bad',serviceDelta<0);
+   $('serviceValue').textContent=fmt(nextService,0)+' км';
+   $('serviceNote').textContent=serviceDelta<0
+     ?'Просрочено на '+fmt(Math.abs(serviceDelta),0)+' км'
+     :'Осталось '+fmt(serviceDelta,0)+' км';
+   var bd=$('bd'),w=cur===8?'8':cur===7?'7':'';
+  bd.textContent=w==='8'?'зима':w==='7'?'лето':'своё';
+  bd.className='badge'+(w?' s'+w:'');
+  document.querySelectorAll('.seg button').forEach(function(x){
+    x.classList.toggle('on',+x.dataset.r===cur)});
+}
+['a','b','f0','cur','prev','s'].forEach(function(k){
+  var el=$(k);el.value=S[k];
+  el.addEventListener('input',function(){S[k]=el.value;save();calc()});
+});
+document.querySelectorAll('.seg button').forEach(function(x){
+  x.onclick=function(){S.cur=+x.dataset.r;$('cur').value=S.cur;save();calc()}});
+$('nk').addEventListener('input',function(){nkT=true});
+$('ed').onclick=function(){$('b').focus();$('b').select()};
+[['tg','init'],['tg3','fl'],['tg2','cons']].forEach(function(x){
+  $(x[0]).onclick=function(){
+    var p=$(x[1]),open=p.hidden;
+    p.hidden=!open;this.classList.toggle('on',open);this.setAttribute('aria-expanded',open)}});
+
+function rows(){
+  var tb=$('tb');tb.innerHTML='';$('fc').textContent=S.fills.length;
+  S.fills.forEach(function(f,i){
+    var tr=document.createElement('tr');
+    [['number',0,'any'],['date',1],['number',2]].forEach(function(t){
+      var td=document.createElement('td'),inp=document.createElement('input');
+      inp.type=t[0];if(t[2])inp.step=t[2];if(t[0]==='number')inp.inputMode='decimal';
+      inp.value=f[t[1]];
+      inp.addEventListener('input',function(){f[t[1]]=inp.value;save();calc()});
+      td.appendChild(inp);tr.appendChild(td)});
+    var td=document.createElement('td'),x=document.createElement('button');
+    x.className='x';x.textContent='×';x.setAttribute('aria-label','Удалить');
+    x.onclick=function(){S.fills.splice(i,1);save();rows();calc()};
+    td.appendChild(x);tr.appendChild(td);tb.appendChild(tr)});
+}
+$('add').onclick=function(){
+  var l=num($('nl').value);if(l<=0){$('nl').focus();return}
+  var d=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+  var k=num($('nk').value)||S.b;S.fills.push([l,d,k]);nkT=false;save();rows();calc()};
+
+$('hs').innerHTML=HIST.map(function(h){
+  var p=h[1].split('-');
+  return '<tr class="h"><td>'+h[0]+' л</td><td>'+p[2]+'.'+p[1]+'</td><td>'+(h[2]||'')+'</td></tr>'}).join('');
+
+function applyAll(){
+  ['a','b','f0','cur','prev','s'].forEach(function(k){$(k).value=S[k]});
+  rows();calc();
+}
+rows();calc();
+ref.onSnapshot(function(snap){
+  if(!snap.exists){save();applyAll();return}
+  if(snap.metadata.hasPendingWrites)return;
+  var v=snap.data().d;
+  if(v===last)return;
+  try{S=JSON.parse(v)}catch(e){return}
+  last=v;applyAll();
+});
+</script>
+</body>
+</html>
