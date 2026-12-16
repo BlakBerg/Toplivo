@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Renault Express · топливо</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#050b16;color:#eaf2ff;font:15px/1.4 -apple-system,Roboto,Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 90px)}
+main{max-width:520px;margin:auto}h1{font-size:22px;margin:0}h2{font-size:16px;margin:18px 0 8px}
+.m{color:#8b9bb8;font-size:13px}
+.c{background:#0c1628;border:1px solid #1b2d4d;border-radius:18px;padding:14px;margin-top:10px;min-width:0}
+.hero{background:linear-gradient(135deg,#0f9f86,#0b4f78);border:0}
+.big{font-size:44px;font-weight:800}.num{font-size:21px;font-weight:700}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bar{display:flex;align-items:center;gap:10px}.bar div{flex:1;height:9px;border-radius:9px;background:#ffffff30;overflow:hidden}.bar i{display:block;height:100%;background:#4de3b0}
+label{display:block;color:#8b9bb8;font-size:12px;margin-top:10px;min-width:0}
+input,select{display:block;width:100%;min-width:0;margin-top:4px;padding:11px;border-radius:12px;border:1px solid #24406b;background:#081222;color:#fff;font:600 17px inherit}
+input[type=checkbox]{display:inline;width:20px;height:20px;margin:0 8px 0 0;vertical-align:middle}
+button{font:600 15px inherit;color:#fff;background:#111f38;border:1px solid #24406b;border-radius:14px;padding:13px;cursor:pointer}
+.p{width:100%;margin-top:12px;border:0;background:#1877f2}.on{border-color:#3b9bff;background:#12356b}
+.row{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;margin-top:8px}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#081222;border-top:1px solid #1b2d4d;padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{border:0;background:none;font-size:12px;padding:6px 0;color:#8b9bb8}nav button.on{color:#3b9bff}nav span{display:block;font-size:20px}
+.chart{display:flex;align-items:flex-end;gap:8px;height:120px}.chart div{flex:1;text-align:center;font-size:11px}.chart i{display:block;background:#1877f2;border-radius:6px 6px 0 0}
+</style></head><body><main>
+<h1>Renault Express</h1><div class="m">2025 · грузовой · дизель · ОККО</div>
+
+<section id="home">
+<div class="c hero">В баке<div class="big" id="lvl"></div><div class="bar"><div><i id="pb"></i></div><b id="pc"></b></div><div id="range"></div></div>
+<div class="g"><div class="c"><div class="m">Средний расход</div><div class="num" id="avg"></div><div class="m" id="src"></div></div>
+<div class="c"><div class="m">До ТО</div><div class="num" id="to"></div><div class="m" id="toat"></div></div></div>
+<div class="c"><label style="margin:0">Текущий пробег, км<input id="b" type="number" inputmode="numeric"></label></div>
+<button class="p" data-go="fill">Заправить</button>
+</section>
+
+<section id="fill" hidden>
+<h2 id="ft">Новая заправка</h2>
+<div class="g"><button data-t="d">Дизель</button><button data-t="p">Pulls Diesel</button></div>
+<div class="g"><label>Цена, ₴/л<input id="pr" type="number" step="any" inputmode="decimal"></label><label>Дата<input id="dt" type="date"></label></div>
+<div class="g"><label>Литры<input id="l" type="number" step="any" inputmode="decimal"></label><label>Сумма, ₴<input id="sum" type="number" step="any" inputmode="decimal"></label></div>
+<label>Пробег, км<input id="km" type="number" inputmode="numeric"></label>
+<label><input id="full" type="checkbox">Залил до полного бака</label>
+<button class="p" id="save">Сохранить</button>
+<button class="p" id="del" hidden style="background:#6b1f2a">Удалить</button>
+<h2>История</h2><div id="hist"></div>
+</section>
+
+<section id="stat" hidden>
+<div class="g"><div class="c"><div class="m">Потрачено за месяц</div><div class="num" id="spent"></div></div><div class="c"><div class="m">Залито за месяц</div><div class="num" id="liters"></div></div></div>
+<div class="c"><div class="m">Стоимость 100 км</div><div class="num" id="cost"></div></div>
+<h2>Литры по месяцам</h2><div class="c chart" id="chart"></div>
+<h2>Сравнение топлива</h2><div class="g"><div class="c">Дизель<div class="num" id="cd"></div></div><div class="c">Pulls Diesel<div class="num" id="cp"></div></div></div>
+<div class="m">Считается по интервалам между полными баками.</div>
+</section>
+
+<section id="car" hidden>
+<h2>Автомобиль и цены</h2>
+<div class="c">
+<label>Последнее ТО, км<input data-k="to" type="number"></label>
+<label>Интервал ТО, км<input data-k="int" type="number"></label>
+<label>Расход, пока нет двух полных баков, л/100 км<input data-k="cur" type="number" step="any"></label>
+<label>Цена дизеля ОККО, ₴<input data-k="pd" type="number" step="any"></label>
+<label>Pulls дороже дизеля на, ₴<input data-k="prem" type="number" step="any"></label>
+<label>Ссылка скрипта цен<input data-k="url" type="url"></label>
+<div class="m" id="upd"></div></div>
+</section>
+</main>
+<nav><button data-go="home"><span>⌂</span>Главная</button><button data-go="stat"><span>▥</span>Статистика</button><button data-go="fill"><span>⛽</span>Заправки</button><button data-go="car"><span>🚐</span>Авто</button></nav>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var TANK=50,$=function(i){return document.getElementById(i)},all=function(s){return document.querySelectorAll(s)};
+var n=function(v){v=parseFloat(v);return isFinite(v)?v:0},f=function(v,d){return v.toLocaleString('ru-RU',{maximumFractionDigits:d||0})};
+var DEF={a:47650,b:51785,f0:30.855,cur:8,to:45000,int:15000,pd:94.9,prem:5,url:'',at:0,fills:[[50,'2026-11-04',48020],[50,'2026-11-12',48640],[50,'2026-11-20',49290],[50,'2026-11-25',50068],[50,'2026-11-29',50588],[50,'2026-12-01',51177],[50,'2026-12-09',51766]]};
+// заправка: [литры, дата, пробег, цена, тип, полный]
+var S=Object.assign({},DEF),ready=false,type='d',edit=null;
+firebase.initializeApp({apiKey:"AIzaSyBHs1g4F8k7FXzezZ8B_LDVo4cfNIgvkkA",projectId:"topic-7529e"});
+var ref=firebase.firestore().collection('app').doc('toplivo');
+function save(){if(ready)ref.set({d:JSON.stringify(S)}).catch(function(){alert('Не удалось сохранить')})}
+function price(t){return +(n(S.pd)+(t==='p'?n(S.prem):0)).toFixed(2)}
+function sorted(){return S.fills.slice().sort(function(x,y){return n(x[2])-n(y[2])})}
+
+function calc(){
+  var list=sorted(),last=null,L=0,sum={d:[0,0],p:[0,0]};
+  list.forEach(function(x){
+    L+=n(x[0]);
+    if(!x[5])return;
+    if(last&&n(x[2])>n(last[2])){var s=sum[last[4]||'d'];s[0]+=L;s[1]+=n(x[2])-n(last[2])}
+    last=x;L=0});
+  var km=sum.d[1]+sum.p[1],rate=km?(sum.d[0]+sum.p[0])/km*100:n(S.cur);
+  var lvl=n(S.f0),at=n(S.a);
+  list.forEach(function(x){
+    lvl=Math.max(0,lvl-Math.max(0,n(x[2])-at)*rate/100)+n(x[0]);
+    lvl=x[5]?TANK:Math.min(TANK,lvl);at=Math.max(at,n(x[2]))});
+  lvl=Math.max(0,lvl-Math.max(0,n(S.b)-at)*rate/100);
+  return {lvl:lvl,rate:rate,km:km,sum:sum}}
+
+function draw(){
+  var c=calc(),p=c.lvl/TANK*100;
+  $('lvl').textContent=f(c.lvl,1)+' л';$('pb').style.width=p+'%';$('pc').textContent=f(p)+'%';
+  $('range').textContent=c.rate?'≈ '+f(c.lvl/c.rate*100)+' км запаса хода':'';
+  $('avg').textContent=f(c.rate,1)+' л/100';$('src').textContent=c.km?'по полным бакам':'задан вручную';
+  var next=n(S.to)+n(S.int),left=next-n(S.b);
+  $('to').textContent=left>=0?f(left)+' км':'просрочено';$('toat').textContent='на '+f(next)+' км';
+  if(document.activeElement!==$('b'))$('b').value=S.b;
+  var month=new Date().toISOString().slice(0,7),sp=0,li=0,unknown=0,m={};
+  S.fills.forEach(function(x){var k=String(x[1]).slice(0,7);m[k]=(m[k]||0)+n(x[0]);
+    if(k===month){li+=n(x[0]);sp+=n(x[0])*n(x[3]);if(!n(x[3]))unknown++}});
+  $('spent').textContent=f(sp)+' ₴'+(unknown?' *':'');$('liters').textContent=f(li,1)+' л';
+  $('cost').textContent=f(c.rate*price('d'))+' ₴';
+  var keys=Object.keys(m).sort().slice(-6),max=Math.max.apply(null,keys.map(function(k){return m[k]}));
+  $('chart').innerHTML=keys.map(function(k){return '<div>'+f(m[k])+'<i style="height:'+(m[k]/max*70)+'px"></i>'+k.slice(5,7).replace(/\D/g,'')+'</div>'}).join('');
+  ['d','p'].forEach(function(t){var s=c.sum[t];$('c'+t).textContent=s[1]?f(s[0]/s[1]*100,1)+' л/100':'нет данных'});
+  var h=$('hist');h.innerHTML='';
+  sorted().reverse().forEach(function(x){
+    var b=document.createElement('button');b.className='row';
+    b.innerHTML='<span></span><b></b>';
+    b.firstChild.textContent=(x[4]==='p'?'Pulls':'Дизель')+' · '+f(n(x[0]),1)+' л'+(x[5]?' · полный':'')+' · '+String(x[1]).split('-').reverse().join('.')+' · '+f(n(x[2]))+' км';
+    b.lastChild.textContent=n(x[3])?f(n(x[0])*n(x[3]))+' ₴':'без цены';
+    b.onclick=function(){edit=x;form(x);scrollTo(0,0)};h.appendChild(b)});
+  all('[data-k]').forEach(function(e){if(document.activeElement!==e)e.value=S[e.dataset.k]});
+  $('upd').textContent=S.at?'Цена обновлена '+new Date(S.at).toLocaleString('ru-RU'):'Цена пока введена вручную';
+}
+function setType(t){type=t;all('[data-t]').forEach(function(e){e.classList.toggle('on',e.dataset.t===t)})}
+function total(){$('sum').value=n($('l').value)&&n($('pr').value)?(n($('l').value)*n($('pr').value)).toFixed(2):''}
+function form(x){
+  setType(x?x[4]||'d':'d');
+  $('l').value=x?x[0]:'';$('km').value=x?x[2]:S.b;$('pr').value=x?x[3]||'':price('d');
+  $('dt').value=x?x[1]:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  $('full').checked=!!(x&&x[5]);$('del').hidden=!x;$('ft').textContent=x?'Изменить заправку':'Новая заправка';total()}
+function go(id){all('section').forEach(function(s){s.hidden=s.id!==id});all('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.go===id)});if(id==='fill'){edit=null;form()}scrollTo(0,0)}
+all('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}});
+all('[data-t]').forEach(function(b){b.onclick=function(){setType(b.dataset.t);$('pr').value=price(type);total()}});
+$('l').oninput=$('pr').oninput=total;
+$('sum').oninput=function(){var p=n($('pr').value);if(p)$('l').value=(n($('sum').value)/p).toFixed(2)};
+$('save').onclick=function(){
+  if(!ready)return alert('Данные ещё загружаются');
+  var x=[n($('l').value),$('dt').value,n($('km').value),n($('pr').value),type,$('full').checked?1:0];
+  if(x[0]<=0||!x[2])return alert('Укажите литры и пробег');
+  var i=S.fills.indexOf(edit);if(i<0)S.fills.push(x);else S.fills[i]=x;
+  S.b=Math.max(n(S.b),x[2]);save();draw();go('home')};
+$('del').onclick=function(){var i=S.fills.indexOf(edit);if(i>=0&&confirm('Удалить заправку?')){S.fills.splice(i,1);save();draw();go('fill')}};
+$('b').onchange=function(){S.b=n(this.value);save();draw()};
+all('[data-k]').forEach(function(e){e.onchange=function(){var k=e.dataset.k;S[k]=k==='url'?e.value.trim():n(e.value);if(k==='pd')S.at=0;save();draw();if(k==='url'){S.at=0;update()}}});
+function update(){
+  if(!ready||!S.url||Date.now()-S.at<108e5)return;
+  fetch(S.url).then(function(r){return r.json()}).then(function(j){if(j.d){S.pd=j.d;S.at=Date.now();save();draw()}}).catch(function(){$('upd').textContent='Не удалось получить цену'})}
+ref.onSnapshot(function(s){
+  if(!s.exists&&s.metadata.fromCache)return;
+  if(s.exists){try{S=Object.assign({},DEF,JSON.parse(s.data().d))}catch(e){return}}
+  var first=!ready;ready=true;if(!s.exists)save();draw();if(first)update()});
+setInterval(update,6e5);
+go('home');draw();
+</script></body></html>
